@@ -1,0 +1,15 @@
+{
+  "name": "Chartcheck — 표에서 그래프로, 왜곡 없이",
+  "short_name": "Chartcheck",
+  "description": "표의 모양에서 그래프 유형을 고르고, 축·조각·간격·합계가 만드는 왜곡을 숫자로 보여 줍니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2e9",
+  "theme_color": "#22304d",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

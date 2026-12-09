@@ -1,0 +1,17 @@
+{
+  "name": "chartcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "표 → 그래프 진단 — 표의 모양에서 그래프 유형을 고르고, 자른 축·틀린 합계·고른 시간 간격이 만드는 왜곡을 숫자로 보여 준다 (정적 페이지, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "test:watch": "vitest",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chartcheck — 이 표에 이 그래프가 맞나</title>
+<meta name="description" content="표를 붙여넣으면 어떤 그래프가 맞는지 고르고, 0에서 시작하지 않은 축·합계가 맞지 않는 원형·간격이 다른 시계열이 만드는 왜곡을 숫자로 보여 줍니다. 표는 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/chartcheck/">
+<meta name="theme-color" content="#f5f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chartcheck">
+<meta property="og:title" content="이 표에 이 그래프가 맞나">
+<meta property="og:description" content="표의 모양에서 그래프를 고르고, 자른 축·틀린 합계·고른 간격이 만드는 왜곡을 숫자로 확인합니다. 표는 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/chartcheck/">
+<meta property="og:image" content="https://changgi.github.io/chartcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chartcheck 화면 — 표에 맞는 그래프와 왜곡 경고">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chartcheck — 이 표에 이 그래프가 맞나">
+<meta name="twitter:description" content="유형 선택, 0 기준, 조각의 합, 시간 간격 — 네 가지만 봅니다. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/chartcheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #a13f26; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">표 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Chartcheck 홈">
+      <span class="brand__mark" aria-hidden="true">CC</span>
+      <span class="brand__name"><b>Chartcheck</b><span>표에서 그래프로, 왜곡 없이</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">표</a>
+      <a href="#scorecard">점수</a>
+      <a href="#chart">그래프</a>
+      <a href="#variants">유형</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">From table to chart, without the lie</p>
+      <h1 id="hero-title">이 표에 이 그래프가 맞나</h1>
+      <p class="lede">표를 붙여넣으면 먼저 어떤 그래프가 이 표의 모양에 맞는지 고릅니다. 이어서 사람이 흔히 하는 네 가지 실수 — 0에서 시작하지 않은 축, 합계가 맞지 않는 원형, 간격이 다른 시계열, 확인하지 않은 합계 — 를 이 표의 숫자로 계산해 보여 줍니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-heavy" type="button">바로 진단하기</button>
+        <a class="btn ghost" href="#input">내 표 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>신호</span></li>
+        <li><b>4</b><span>그래프 유형</span></li>
+        <li><b>0</b><span>전송</span></li>
+        <li><b>0</b><span>차트 라이브러리</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 표 진단 요약">
+      <div class="specimen__head">
+        <b>표본 · 지역별 순증감</b>
+        <span>행 15 · 발견 6건</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">D</span>
+          <span class="specimen__num">58.6</span>
+          <span class="specimen__unit">/ 100<br>고칠 자리 6곳</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호">
+          <li data-on="1"><i></i>해석</li>
+          <li data-on="0"><i></i>적합</li>
+          <li data-on="0"><i></i>0기준</li>
+          <li data-on="1"><i></i>조각</li>
+          <li data-on="0"><i></i>간격</li>
+          <li data-on="1"><i></i>축</li>
+          <li data-on="0"><i></i>요약</li>
+          <li data-on="1"><i></i>라벨</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>어긋난 자리</th><th>값</th></tr></thead>
+          <tbody>
+            <tr><td>합계 행의 주장</td><td>470 ≠ 490</td></tr>
+            <tr><td>음수 값</td><td>2개</td></tr>
+            <tr><td>머리글 없는 표</td><td>1열</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>권장 <b>막대</b></span><span>막대 적합 <b>70</b></span><span>행 <b>15</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 표</p>
+      <h2 id="input-title">표를 그대로 붙여넣으세요</h2>
+      <p class="sec__lede">엑셀·구글 시트에서 복사한 표를 붙여넣으면 됩니다. 탭·쉼표·세미콜론·파이프를 읽고, 첫 줄을 머리글로 봅니다. 점검은 브라우저 안에서만 돌고 표는 저장되지 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>표</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>파일 선택</span></label>
+        <button class="btn small ghost" id="sample-heavy-2" type="button">표본 — 고칠 곳이 많은 표</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 모양이 맞는 표</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">진단하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">표</label>
+      <textarea id="doc-text" cols="120" rows="12" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">붙여넣은 표는 어디로도 전송되지 않습니다. 첫 줄이 머리글, 마지막의 합계 행은 따로 검산합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 점수</p>
+      <h2 id="score-title">이 표를 그림으로 옮기면 무엇이 위험한가</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 확인하지 못한 것(값의 사실 여부·그래프의 미적 완성도)을 항상 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>그래프 적합 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="signals-note">—</span></div>
+        <div class="axes" id="signal-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="chart" class="sec" aria-labelledby="chart-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 그래프</p>
+      <h2 id="chart-title">권장 유형으로 그려 보면</h2>
+      <p class="sec__lede">이 표의 숫자로 직접 그립니다. 막대는 언제나 0에서 시작하고, 선은 시간 축의 간격을 있는 그대로 두며, 원형은 조각의 합이 전체와 같을 때만 그립니다. 유형을 바꿔 그 위험을 비교할 수 있습니다.</p>
+    </div>
+    <div class="panel">
+      <div class="panel__head">
+        <h3>그래프</h3>
+        <div class="segmented" role="group" aria-label="그래프 유형">
+          <button class="seg cc-type" data-type="bar" aria-pressed="false" type="button">막대</button>
+          <button class="seg cc-type" data-type="line" aria-pressed="false" type="button">선</button>
+          <button class="seg cc-type" data-type="pie" aria-pressed="false" type="button">원형</button>
+          <button class="seg cc-type" data-type="scatter" aria-pressed="false" type="button">점</button>
+        </div>
+      </div>
+      <div class="cc-chart" id="chart-body" aria-live="polite"></div>
+      <p class="hint" id="chart-note"></p>
+      <p class="cc-warn" id="chart-warn" hidden></p>
+    </div>
+  </div>
+</section>
+
+<section id="variants" class="sec sec--alt" aria-labelledby="variants-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 유형</p>
+      <h2 id="variants-title">같은 표, 네 가지 그래프</h2>
+      <p class="sec__lede">유형마다 이 표에 맞는 정도를 따로 채점합니다. 점수가 낮은 유형은 이 표에서 쓰면 안 되는 이유가 그 카드에 적혀 있습니다.</p>
+    </div>
+    <div class="variants" id="variant-cards"></div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(행·열·값의 수·검사 규칙)을 함께 적습니다. 이 보고서는 값이 사실인지, 그래프가 예쁜지는 판정하지 않습니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 규칙</p>
+      <h2 id="method-title">무엇을 판정하고, 무엇은 하지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>모양이 유형을 정한다</h3>
+        <p>시간 열이 있으면 선, 범주와 값 하나면 막대, 수치 두 개면 점, 전체의 조각이면 원형입니다. 유형은 취향이 아니라 표의 모양에서 나옵니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>0에서 시작한다</h3>
+        <p>막대의 길이는 0에서 잰 값입니다. 축을 최솟값에서 자르면 작은 차이가 크게 보입니다. 이 도구는 그 배율을 이 표의 숫자로 계산해 함께 적습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>합계는 다시 더한다</h3>
+        <p>합계 행의 값을 원자료에서 다시 더해 확인합니다. 합이 맞지 않으면 원형 그래프는 조각이 전체를 채우지 못합니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>값이 사실인지, 단위가 올바른지, 색과 글꼴이 좋은지는 이 도구가 알 수 없습니다. 표본은 모두 가상이며, 붙여넣은 표는 전송되지 않고 저장되지도 않습니다. 그래프는 표의 숫자만으로 그리며, 차트 라이브러리를 쓰지 않습니다(외부 CDN 0).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Chartcheck</strong>
+        <p>표의 모양에서 그래프 유형을 고르고, 축·조각·간격·합계가 만드는 왜곡을 숫자로 보여 주는 정적 페이지입니다. 표를 고치거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/chartcheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/chartcheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/chartcheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 규칙</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f8e7dd;color:#6f2f10">이 도구는 브라우저에서 표를 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
