@@ -371,8 +371,8 @@ function barChart(r) {
   const W = 1000;
   const rowH = rows.length > 10 ? 22 : 26;
   const H = 46 + rows.length * rowH + 34;
-  const left = 250;
-  const right = 90;
+  const left = 300;
+  const right = 100;
   const plot = W - left - right;
   const min = Math.min(0, ...rows.map((d) => d.v));
   const max = Math.max(0, ...rows.map((d) => d.v));
@@ -393,7 +393,7 @@ function barChart(r) {
     const x0 = x(Math.min(0, d.v));
     const x1 = x(Math.max(0, d.v));
     svg.appendChild(el("rect", { x: x0, y, width: Math.max(1.5, x1 - x0), height: rowH - 9, rx: 2.5, fill: d.v < 0 ? "#a13f26" : COLORS[0], "fill-opacity": d.v < 0 ? 0.9 : 0.88 }));
-    svg.appendChild(el("text", { x: left - 12, y: y + rowH - 13, "text-anchor": "end", "font-size": 12, fill: "#2a3347" }, d.label.length > 26 ? d.label.slice(0, 25) + "…" : d.label));
+    svg.appendChild(el("text", { x: left - 12, y: y + rowH - 13, "text-anchor": "end", "font-size": 12, fill: "#2a3347" }, d.label.length > 22 ? d.label.slice(0, 21) + "…" : d.label));
     const lx = d.v < 0 ? zero + 7 : x1 + 6;
     svg.appendChild(el("text", { x: lx, y: y + rowH - 13, "text-anchor": "start", "font-size": 11.5, fill: d.v < 0 ? "#a13f26" : "#4a5366" }, fmt(d.v)));
   });
