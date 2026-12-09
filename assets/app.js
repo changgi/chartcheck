@@ -80,7 +80,7 @@ const T = {
     },
     chartNote: {
       bar: (r) => (r.truncation ? `막대는 0에서 시작합니다. 축을 최솟값 ${NF.format(r.truncation.floor)}에서 자르면 큰 두 값의 차이가 ${r.truncation.cut}배로 보입니다 (0 기준 ${r.truncation.zero}배).` : "막대는 0에서 시작합니다. 축을 자르지 않았습니다."),
-      line: (r) => (r.stats.hasTime ? "선의 가로 위치는 실제 시간 간격입니다. 빠진 시점은 빈칸으로 남깁니다." : "시간 축이 없어 순서를 입력 순서로 두었습니다."),
+      line: (r) => (r.stats.hasTime ? "선은 실제 시간 간격으로 그리고, 세로축은 값의 범위에 맞춥니다(길이가 아니라 위치를 읽는 그림). 빠진 시점은 빈칸으로 남깁니다." : "시간 축이 없어 순서를 입력 순서로 두었습니다."),
       pie: () => "조각의 합이 전체와 같을 때만 그립니다.",
       scatter: () => "가로는 첫 번째 수치 열, 세로는 두 번째 수치 열입니다.",
     },
@@ -170,7 +170,7 @@ const T = {
     },
     chartNote: {
       bar: (r) => (r.truncation ? `Bars start at zero. Trimming the axis to the lowest value (${NF.format(r.truncation.floor)}) would make the top two values look ${r.truncation.cut}× apart instead of ${r.truncation.zero}×.` : "Bars start at zero. The axis is not trimmed."),
-      line: (r) => (r.stats.hasTime ? "Horizontal position follows real time; missing periods stay empty." : "With no time axis, points follow input order."),
+      line: (r) => (r.stats.hasTime ? "A line keeps real time spacing and scales the vertical axis to the value range (position, not length). Missing periods stay empty." : "With no time axis, points follow input order."),
       pie: () => "Drawn only when the slices add up to the whole.",
       scatter: () => "Horizontal is the first numeric column, vertical the second.",
     },
@@ -427,8 +427,11 @@ function lineChart(r) {
   }
   if (!xs) xs = r.values.map((_, i) => padL + (i / Math.max(1, n - 1)) * (W - padL - padR));
 
-  const max = Math.max(0, ...r.values);
-  const min = Math.min(0, ...r.values);
+  const dmax = Math.max(...r.values);
+  const dmin = Math.min(...r.values);
+  const pad = (dmax - dmin) * 0.18 || Math.abs(dmax) * 0.1 || 1;
+  const max = dmax + pad;
+  const min = dmin - pad;
   const span = max - min || 1;
   const y = (v) => padT + (1 - (v - min) / span) * (H - padT - padB);
 
