@@ -30,7 +30,7 @@ def main() -> int:
         print(("  ✓ " if ok else "  ✗ ") + name + (f" — {detail}" if detail else ""))
 
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage"])
+        b = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage", "--no-proxy-server"])
         ctx = b.new_context(viewport={"width": 1920, "height": 1080}, accept_downloads=True)
         page = ctx.new_page()
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
