@@ -355,7 +355,10 @@ function niceTicks(min, max, n) {
   const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
   const start = Math.ceil(min / step - 1e-9) * step;
   const out = [];
-  for (let v = start; v <= max + step * 1e-6; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  for (let v = start; v <= max + step * 1e-6; v += step) {
+    const r = Math.round(v * 1e6) / 1e6;
+    out.push(Math.abs(r) < 1e-9 ? 0 : r);
+  }
   return out;
 }
 
@@ -391,7 +394,8 @@ function barChart(r) {
     const x1 = x(Math.max(0, d.v));
     svg.appendChild(el("rect", { x: x0, y, width: Math.max(1.5, x1 - x0), height: rowH - 9, rx: 2.5, fill: d.v < 0 ? "#a13f26" : COLORS[0], "fill-opacity": d.v < 0 ? 0.9 : 0.88 }));
     svg.appendChild(el("text", { x: left - 12, y: y + rowH - 13, "text-anchor": "end", "font-size": 12, fill: "#2a3347" }, d.label.length > 26 ? d.label.slice(0, 25) + "…" : d.label));
-    svg.appendChild(el("text", { x: d.v < 0 ? x0 - 6 : x1 + 6, y: y + rowH - 13, "text-anchor": d.v < 0 ? "end" : "start", "font-size": 11.5, fill: d.v < 0 ? "#a13f26" : "#4a5366" }, fmt(d.v)));
+    const lx = d.v < 0 ? zero + 7 : x1 + 6;
+    svg.appendChild(el("text", { x: lx, y: y + rowH - 13, "text-anchor": "start", "font-size": 11.5, fill: d.v < 0 ? "#a13f26" : "#4a5366" }, fmt(d.v)));
   });
   return svg;
 }
